@@ -18,7 +18,19 @@ presentation purposes.
 - **Analytics:** first-party event collector (`POST /api/events`) with a
   funnel report (`GET /api/analytics/funnel`).
 - **Delivery:** multi-stage Dockerfile; docker-compose with MongoDB and an
-  Nginx reverse proxy (gzip + static caching).
+  Nginx reverse proxy (gzip + static caching). Also deployed serverless on
+  Vercel: the Angular build as static assets and the Express API as one
+  catch-all function (`api/[...path].js`), MongoDB Atlas M0 for persistence.
+
+## Live
+
+**https://qamar-crm.vercel.app/** — deployed on Vercel (Hobby, free): static
+Angular frontend + serverless Express API + MongoDB Atlas M0. Verified live
+on 2026-12-04: home 200, `GET /api/leads` returns the 6 seeded leads from
+Atlas, and the `/admin` pipeline board renders the live data. Honest limit:
+the serverless API has cold starts — the first request after idle connects
+to MongoDB and can take a few seconds; SendGrid email delivery stays
+env-wired (no account), so the CRM uses the file-outbox transport there.
 
 ## What is verified in this build
 
