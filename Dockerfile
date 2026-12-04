@@ -10,8 +10,10 @@ FROM node:22-alpine AS be
 WORKDIR /app
 COPY backend/package*.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
-COPY backend/ ./
+COPY --chown=node:node backend/ ./
 COPY --from=fe /fe/dist/frontend/browser /frontend/dist/frontend/browser
 ENV NODE_ENV=production PORT=8100 FRONTEND_DIST=/frontend/dist/frontend/browser
+RUN chown -R node:node /app
+USER node
 EXPOSE 8100
 CMD ["node", "src/index.js"]
