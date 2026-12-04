@@ -1,10 +1,10 @@
 # Qamar Digital — Corporate Website with Integrated CRM
 
-A corporate marketing site for a fictional web studio, with a built-in lead
+A corporate marketing site for a sample web studio, with a built-in lead
 CRM: pipeline stages, stage-based email follow-up automation, and first-party
 funnel analytics. English-only by design.
 
-All company names, leads and metrics are fictional content created for
+All company names, leads and metrics are sample content created for
 presentation purposes.
 
 ## Stack

@@ -18,7 +18,7 @@ import { AnalyticsService } from './analytics.service';
   </header>
   <router-outlet/>
   <footer class="site-footer">
-    <p>Qamar Digital is a fictional company. All names, leads and metrics are fictional content created for presentation purposes.</p>
+    <p>Qamar Digital is a sample company. All names, leads and metrics are sample content created for presentation purposes.</p>
   </footer>`,
   styles: [`
   .site-header{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:#0e2233;color:#fff;position:sticky;top:0;z-index:10}

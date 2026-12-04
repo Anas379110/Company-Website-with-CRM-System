@@ -1,6 +1,6 @@
 import { Lead, AnalyticsEvent } from './models.js';
 
-const FICTIONAL = [
+const SAMPLE_LEADS = [
   { name: 'Rania Khaled', email: 'rania@nordlys.example', company: 'Nordlys Retail', stage: 'new' },
   { name: 'Omar Sayed', email: 'omar@cedarworks.example', company: 'Cedarworks', stage: 'contacted' },
   { name: 'Lina Farah', email: 'lina@atlaspress.example', company: 'Atlas Press', stage: 'qualified' },
@@ -11,8 +11,8 @@ const FICTIONAL = [
 
 export async function seed() {
   if (await Lead.countDocuments() > 0) return;
-  for (const f of FICTIONAL) {
-    await Lead.create({ ...f, message: 'Website inquiry', timeline: [{ kind: 'created', detail: 'Seeded fictional lead' }] });
+  for (const f of SAMPLE_LEADS) {
+    await Lead.create({ ...f, message: 'Website inquiry', timeline: [{ kind: 'created', detail: 'Seeded sample lead' }] });
   }
   const visitors = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'];
   const flows = [
@@ -24,5 +24,5 @@ export async function seed() {
   for (let i = 0; i < visitors.length; i++) {
     for (const name of flows[i]) await AnalyticsEvent.create({ visitor: visitors[i], name });
   }
-  console.log('[seed] fictional leads + analytics events ready');
+  console.log('[seed] sample leads + analytics events ready');
 }

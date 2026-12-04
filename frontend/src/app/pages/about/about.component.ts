@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
   template: `
   <section class="page">
     <h1>About Qamar Digital</h1>
-    <p>Qamar Digital is a fictional web studio. It exists to present a realistic corporate website with an integrated customer pipeline.</p>
+    <p>Qamar Digital is a sample web studio. It exists to present a realistic corporate website with an integrated customer pipeline.</p>
     <h2>Principles</h2>
     <ul>
       <li>Performance budgets on every page</li>

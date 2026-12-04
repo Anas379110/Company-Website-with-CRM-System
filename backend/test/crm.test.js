@@ -19,17 +19,17 @@ test('lead capture stores lead and sends welcome email to outbox', async () => {
   fs.rmSync(OUTBOX, { recursive: true, force: true });
   const res = await fetch(`${base}/leads`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: 'Test Person', email: 'test@fictional.example', company: 'Test Co' }),
+    body: JSON.stringify({ name: 'Test Person', email: 'test@sample.example', company: 'Test Co' }),
   });
   assert.equal(res.status, 201);
   const lead = await res.json();
   assert.equal(lead.stage, 'new');
   assert.ok(lead.timeline.some((t) => t.kind === 'email'));
-  assert.ok(fs.readdirSync(OUTBOX).some((f) => f.includes('test_fictional_example')));
+  assert.ok(fs.readdirSync(OUTBOX).some((f) => f.includes('test_sample_example')));
 });
 
 test('pipeline forward moves only; sequence fires per stage', async () => {
-  const lead = await Lead.findOne({ email: 'test@fictional.example' });
+  const lead = await Lead.findOne({ email: 'test@sample.example' });
   const bad = await fetch(`${base}/leads/${lead._id}/stage`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stage: 'won' }),
   });

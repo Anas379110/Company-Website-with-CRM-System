@@ -10,7 +10,7 @@ import { AnalyticsService } from '../../analytics.service';
     <h1>Start a project</h1>
     <p>Tell us about your project. Your inquiry goes straight into our pipeline and gets an automatic follow-up.</p>
     @if (sent()) {
-      <div class="ok">Thanks — your inquiry was captured and our team will follow up. (Fictional content.)</div>
+      <div class="ok">Thanks — your inquiry was captured and our team will follow up. (Sample content.)</div>
     } @else {
       <form [formGroup]="form" (ngSubmit)="submit()">
         <label>Name <input formControlName="name" required></label>
