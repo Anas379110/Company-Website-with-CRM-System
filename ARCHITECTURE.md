@@ -1,23 +1,33 @@
-# 🏗️ المعمارية — موقع شركة مع نظام CRM
+# Architecture — Company Website with Lead CRM
 
-## نظرة عامة على المعمارية
-تتبع كامل لرحلة العميل المحتمل من الزيارة إلى التحويل. المعمارية مبنية بشكل يضمن قابلية التوسع (Scalability) والصيانة (Maintainability) على المدى الطويل.
+## Overview
+One Node/Express service serves both the built Angular app and a JSON API.
+MongoDB stores leads (with per-lead timelines), and first-party analytics
+events. A lead's full journey is tracked: capture → pipeline moves →
+automated follow-up emails.
 
-## المكوّنات الرئيسية
-- **الواجهة الأمامية (Frontend):** تطبيق SPA يتواصل مع الخلفية عبر REST API (أو WebSocket للأجزاء اللحظية)، مع إدارة حالة مركزية للبيانات المشتركة بين الشاشات.
-- **طبقة الـ API:** خدمة خلفية موحّدة تعرض نقاط نهاية (Endpoints) منظمة حسب الموارد (Resources)، مع تحقق من الصلاحيات على مستوى كل Endpoint.
-- **طبقة منطق العمل (Business Logic):** معزولة عن طبقة الـ API نفسها لتسهيل الاختبار وإعادة الاستخدام.
-- **طبقة البيانات:** قاعدة بيانات علائقية رئيسية، مع فهارس (Indexes) مضبوطة على الحقول الأكثر استعلاماً.
-- **التكاملات الخارجية:** GA4 مربوطة عبر طبقة وسيطة (Adapter) تعزل التطبيق عن تفاصيل كل مزوّد.
+## Components
+- **Frontend (Angular SPA):** public pages (home, services, about, contact)
+  plus `/admin`, the CRM board. Route-level lazy loading; critical CSS is
+  inlined at build time.
+- **API layer (Express):** resource-oriented endpoints under `/api`:
+  `POST /leads` (capture), `GET /leads`, `POST /leads/:id/stage`,
+  `GET /pipeline`, `POST /events`, `GET /analytics/funnel`.
+- **Business logic:** pipeline rules (forward-only stage transitions with 409
+  on invalid moves) and the sequence engine (`sequences.js`) are isolated from
+  the HTTP layer for testability.
+- **Data layer (MongoDB):** leads, timeline entries, analytics events;
+  indexes on `stage`, `email`, `visitor`, `name`.
+- **Email automation:** pluggable sender — SendGrid when `SENDGRID_API_KEY`
+  is set, otherwise a file outbox (the verified local path).
 
-## تدفّق البيانات (Data Flow)
-المستخدم يتفاعل مع الواجهة → الطلب يُرسل إلى الـ API → التحقق من الصلاحية → تنفيذ منطق العمل والتفاعل مع قاعدة البيانات أو خدمة خارجية → إرجاع الاستجابة وتحديث الحالة في الواجهة.
+## Data flow
+Visitor → Angular page tracks a first-party event → contact form submits
+`POST /api/leads` → lead stored + welcome sequence fires → CRM board moves
+the lead forward → each move fires the stage's sequence step → funnel report
+aggregates unique visitors per step.
 
-## قابلية التوسّع (Scalability)
-النظام مصمم للتوسّع الأفقي (Horizontal Scaling) — يمكن تشغيل عدة نسخ من كل مكوّن خلف موازن حمولة (Load Balancer) دون تغيير في منطق العمل، وتمت مراعاة ذلك منذ مرحلة التصميم الأولى بدل تركه لمرحلة لاحقة.
-
-## المرونة تجاه الأعطال (Resilience)
-تم اعتماد مبدأ الفشل الآمن (Fail Gracefully): مهلات زمنية (Timeouts) محددة لكل استدعاء خارجي، إعادة محاولة (Retry) محدودة مع تأخير تصاعدي (Exponential Backoff)، وحدود قاطعة (Circuit Breaker) لمنع انهيار متسلسل بين الخدمات المترابطة.
-
----
-*جزء من [توثيق المشروع الكامل](./PROJECT.md)*
+## Scaling notes
+Stateless app service; MongoDB is the only stateful component and can move to
+a managed instance via `MONGODB_URI`. Nginx terminates HTTP in front (gzip,
+static caching) and can fan out to multiple app replicas.

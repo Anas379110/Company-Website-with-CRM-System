@@ -1,0 +1,5 @@
+/* Critical styles (inlined into index.html at build) */
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#1d2f3c;background:#fff;line-height:1.55}
+h1{color:#0e2233;line-height:1.2}
+img{max-width:100%;height:auto}

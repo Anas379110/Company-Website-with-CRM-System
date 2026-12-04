@@ -1,41 +1,43 @@
-# 📋 القرارات المعمارية (ADR) — موقع شركة مع نظام CRM
+# Architecture Decisions — Company Website with Lead CRM
 
-سجل موجز لأهم القرارات التقنية التي تم اتخاذها في هذا المشروع، مع السياق والسبب والمقايضة (Trade-off) لكل قرار.
+## ADR 01: First-party analytics collector instead of client-only GA4
 
-## القرار 01: اعتماد Next.js (SSR/ISR) بدل تطبيق React أحادي الصفحة (SPA) بحت
+**Context:** The card calls for funnel analytics. GA4 needs an external
+account and is hard to verify honestly in a build.
 
-**السياق:** الحاجة لسرعة تحميل عالية وفهرسة جيدة في محركات البحث (SEO) لصفحات المحتوى العامة.
+**Decision:** The backend collects first-party events (`POST /api/events`)
+and aggregates a funnel per unique visitor. GA4 stays an env-wired option,
+not a claimed integration.
 
-**القرار:** تم استخدام Server-Side Rendering للصفحات الديناميكية وIncremental Static Regeneration لصفحات المحتوى شبه الثابتة.
+**Trade-off:** A simpler event model than GA4, but every number shown in the
+CRM board comes from data this system actually recorded.
 
-**السبب:** SSR/ISR يحسّن زمن أول عرض للمحتوى (First Contentful Paint) ويجعل الصفحات قابلة للفهرسة الكاملة من محركات البحث خلافاً لـ SPA التقليدي.
+## ADR 02: Pluggable email sender, file outbox by default
 
-**المقايضة (Trade-off):** تعقيد إضافي في إدارة التخزين المؤقت وإعادة التوليد، تمت معالجته عبر ضبط فترات ISR حسب معدل تغيّر كل نوع محتوى.
+**Context:** SendGrid delivery requires a paid/verified account.
 
----
+**Decision:** `sequences.js` picks the SendGrid transport only when
+`SENDGRID_API_KEY` is set; otherwise it writes messages to
+`backend/outbox/`, which tests assert against.
 
-## القرار 02: تحزيم كل الخدمات عبر Docker
+**Trade-off:** The SendGrid path is code-reviewed but not exercised here;
+the README says so explicitly.
 
-**السياق:** الحاجة لبيئة تشغيل متطابقة بين التطوير والاختبار والإنتاج، وتسهيل النشر على بنى تحتية مختلفة.
+## ADR 03: Real MongoDB everywhere instead of a mock
 
-**القرار:** تم تحزيم كل مكوّن من مكوّنات النظام كـ Docker Image منفصل مع Docker Compose للتطوير المحلي.
+**Context:** Persistence claims must be verifiable.
 
-**السبب:** يلغي هذا مشكلة 'يعمل عندي بس' ويسهّل النشر على أي بيئة تدعم الحاويات (سحابية أو محلية).
+**Decision:** Tests and dev run `mongodb-memory-server`, which downloads a
+real `mongod` binary; compose runs `mongo:7`. No query is mocked.
 
-**المقايضة (Trade-off):** تكلفة تعلّم إضافية بسيطة للفريق غير المعتاد على الحاويات، عولجت عبر توثيق داخلي مختصر لأوامر التشغيل الشائعة.
+**Trade-off:** Slightly slower test startup for honest coverage.
 
----
+## ADR 04: Forward-only pipeline transitions
 
-## القرار 03: بناء خط CI/CD آلي
+**Context:** A CRM board that allows arbitrary stage moves hides process
+errors.
 
-**السياق:** النشر اليدوي المتكرر كان يستهلك وقتاً وعرضة لأخطاء بشرية عند كل تحديث.
+**Decision:** `new → contacted → qualified → won`, with `lost` reachable from
+any active stage; anything else returns 409.
 
-**القرار:** تم إعداد خط أنابيب آلي (بناء → اختبار → نشر) يعمل تلقائياً عند كل Push على الفرع الرئيسي.
-
-**السبب:** يقلل هذا زمن الوصول للتغييرات إلى الإنتاج (Lead Time) ويضمن تشغيل نفس مجموعة الاختبارات قبل كل نشر.
-
-**المقايضة (Trade-off):** حاجة لضبط بيئة الاختبار الآلي بعناية لتفادي False Positives، تم التعامل معها بتحسين الاختبارات تدريجياً.
-
----
-
-*جزء من [توثيق المشروع الكامل](./PROJECT.md)*
+**Trade-off:** No backward moves (a "re-open" would be a new lead).
