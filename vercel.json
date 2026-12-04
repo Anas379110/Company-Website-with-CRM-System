@@ -1,5 +1,6 @@
 {
-  "buildCommand": "npm --prefix frontend ci && npm --prefix frontend run build -- --configuration production",
+  "installCommand": "npm --prefix backend ci && npm --prefix frontend ci",
+  "buildCommand": "npm --prefix frontend run build -- --configuration production",
   "outputDirectory": "frontend/dist/frontend/browser",
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
 }
