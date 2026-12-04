@@ -35,9 +35,9 @@ router.get('/leads/:id', async (req, res) => {
 
 const FORWARD = { new: ['contacted', 'lost'], contacted: ['qualified', 'lost'], qualified: ['won', 'lost'], won: [], lost: [] };
 
-router.post('/leads/:id/stage', async (req, res) => {
-  const { stage } = req.body ?? {};
-  const lead = await Lead.findById(req.params.id);
+router.post('/leadstage', async (req, res) => {
+  const { id, stage } = req.body ?? {};
+  const lead = await Lead.findById(id);
   if (!lead) return res.status(404).json({ error: 'lead not found' });
   if (!STAGES.includes(stage)) return res.status(400).json({ error: `unknown stage ${stage}` });
   if (!FORWARD[lead.stage]?.includes(stage)) {
@@ -66,7 +66,7 @@ router.post('/events', async (req, res) => {
   res.status(201).json({ id: ev._id });
 });
 
-router.get('/analytics/funnel', async (_req, res) => {
+router.get('/funnel', async (_req, res) => {
   const steps = ['page_view', 'service_view', 'contact_start', 'lead_submitted'];
   const out = [];
   for (const step of steps) {

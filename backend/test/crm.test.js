@@ -30,12 +30,12 @@ test('lead capture stores lead and sends welcome email to outbox', async () => {
 
 test('pipeline forward moves only; sequence fires per stage', async () => {
   const lead = await Lead.findOne({ email: 'test@sample.example' });
-  const bad = await fetch(`${base}/leads/${lead._id}/stage`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stage: 'won' }),
+  const bad = await fetch(`${base}/leadstage`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: lead._id, stage: 'won' }),
   });
   assert.equal(bad.status, 409);
-  const ok = await fetch(`${base}/leads/${lead._id}/stage`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stage: 'contacted' }),
+  const ok = await fetch(`${base}/leadstage`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: lead._id, stage: 'contacted' }),
   });
   assert.equal(ok.status, 200);
   const updated = await ok.json();
@@ -48,7 +48,7 @@ test('pipeline summary and funnel report aggregate real data', async () => {
   assert.ok(Object.keys(pipe).includes('contacted'));
   await fetch(`${base}/events`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitor: 'tv1', name: 'page_view' }) });
   await fetch(`${base}/events`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitor: 'tv1', name: 'lead_submitted' }) });
-  const funnel = await (await fetch(`${base}/analytics/funnel`)).json();
+  const funnel = await (await fetch(`${base}/funnel`)).json();
   assert.equal(funnel.steps[0].step, 'page_view');
   assert.equal(funnel.steps[0].visitors, 1);
   assert.equal(funnel.steps.at(-1).visitors, 1);

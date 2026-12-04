@@ -13,7 +13,7 @@ export class ApiService {
   private base = '/api';
   createLead(body: Record<string, unknown>) { return this.http.post<Lead>(`${this.base}/leads`, body); }
   leads() { return this.http.get<Lead[]>(`${this.base}/leads`); }
-  moveStage(id: string, stage: string) { return this.http.post<Lead>(`${this.base}/leads/${id}/stage`, { stage }); }
+  moveStage(id: string, stage: string) { return this.http.post<Lead>(`${this.base}/leadstage`, { id, stage }); }
   pipeline() { return this.http.get<Record<string, number>>(`${this.base}/pipeline`); }
-  funnel() { return this.http.get<{ steps: { step: string; visitors: number }[] }>(`${this.base}/analytics/funnel`); }
+  funnel() { return this.http.get<{ steps: { step: string; visitors: number }[] }>(`${this.base}/funnel`); }
 }
